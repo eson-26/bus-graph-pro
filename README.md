@@ -134,7 +134,7 @@ curl -s -G "http://localhost:18080/api/v1/journeys" \
 
 ## 测试
 
-当前 `./mvnw verify`：**59 个测试全绿**。
+当前 `./mvnw verify`：**61 个测试全绿**。
 
 - 算法：直达 / 一次换乘 / 多次换乘 / 不连通 / 同站 / 约束超限 / 偏好切换。
 - 对拍：字典序 Dijkstra 与暴力分层 BFS 比对最少换乘次数。

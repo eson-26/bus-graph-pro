@@ -6,17 +6,38 @@ set -euo pipefail
 MYSQL_HOME="${MYSQL_HOME:-/c/Program Files/MySQL/MySQL Server 5.7}"
 BASE_DIR="${HOME}/.bus-graph-pro"
 DATADIR="${BASE_DIR}/mysql-data"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-INI="${SCRIPT_DIR}/mysql-my.ini"
+INI="${BASE_DIR}/mysql-my.ini"
 LOGFILE="${BASE_DIR}/mysqld.log"
 PIDFILE="${BASE_DIR}/mysqld.pid"
-PORT=3307
+PORT="${MYSQL_PORT:-3307}"
 
 MYSQLD="${MYSQL_HOME}/bin/mysqld.exe"
 MYSQLADMIN="${MYSQL_HOME}/bin/mysqladmin.exe"
 MYSQL="${MYSQL_HOME}/bin/mysql.exe"
 
 mkdir -p "$BASE_DIR"
+
+# Git Bash 的 /c/... 路径 MySQL 不认；转成 C:/...。
+winpath() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -m "$1"
+  else
+    printf '%s\n' "$1" | sed -E 's|^/c/|C:/|'
+  fi
+}
+
+# 按当前用户的 HOME 生成配置，别把作者路径写死进仓库。
+write_ini() {
+  cat > "$INI" <<EOF
+[mysqld]
+basedir=$(winpath "$MYSQL_HOME")
+datadir=$(winpath "$DATADIR")
+port=${PORT}
+bind-address=127.0.0.1
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+EOF
+}
 
 is_up() {
   # 用真实查询而不是 mysqladmin ping：ping 在 access denied 时也返回 0，会骗过等待循环
@@ -39,6 +60,8 @@ start() {
     echo "MySQL 已在 127.0.0.1:${PORT} 运行"
     return 0
   fi
+
+  write_ini
 
   if [ ! -d "$DATADIR" ] || [ -z "$(ls -A "$DATADIR" 2>/dev/null || true)" ]; then
     echo "初始化 MySQL 数据目录 ${DATADIR} ..."

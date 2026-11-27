@@ -63,9 +63,9 @@ public class ImportTxService {
                 .count();
         importLogMapper.insert(sourceFile, LocalDateTime.now(), routes.size(), stationCount, toJson(warnings));
 
-        String stored = appMetaMapper.get("graph_version");
-        int version = (stored == null ? 0 : Integer.parseInt(stored)) + 1;
-        appMetaMapper.put("graph_version", String.valueOf(version));
+        // 单条 UPDATE 自增，避免两个并发导入同时读到 N 再都写 N+1
+        appMetaMapper.increment("graph_version");
+        int version = Integer.parseInt(appMetaMapper.get("graph_version"));
         return version;
     }
 

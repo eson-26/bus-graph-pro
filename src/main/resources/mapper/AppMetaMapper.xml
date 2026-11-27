@@ -12,4 +12,10 @@
     VALUES (#{key}, #{value})
     ON DUPLICATE KEY UPDATE meta_value = VALUES(meta_value)
   </insert>
+
+  <update id="increment">
+    UPDATE app_meta
+    SET meta_value = CAST(meta_value AS UNSIGNED) + 1
+    WHERE meta_key = #{key}
+  </update>
 </mapper>
