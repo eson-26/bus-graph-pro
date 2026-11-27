@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wuhanbus.pro.mapper.StationMapper">
+
+  <select id="search" resultType="com.wuhanbus.pro.data.StationCountRow">
+    SELECT rs.station_name AS name, COUNT(DISTINCT rs.route_id) AS routeCount
+    FROM route_station rs
+    WHERE rs.station_name LIKE #{contains}
+    GROUP BY rs.station_name
+    ORDER BY CASE WHEN rs.station_name LIKE #{prefix} THEN 0 ELSE 1 END,
+             CHAR_LENGTH(rs.station_name),
+             rs.station_name
+    LIMIT #{limit}
+  </select>
+
+  <select id="routesThrough" resultType="com.wuhanbus.pro.data.RouteHeader">
+    SELECT r.id, r.no, r.start_station AS startStation, r.end_station AS endStation
+    FROM route r
+    JOIN route_station rs ON rs.route_id = r.id
+    WHERE rs.station_name = #{name}
+    ORDER BY r.no
+  </select>
+</mapper>

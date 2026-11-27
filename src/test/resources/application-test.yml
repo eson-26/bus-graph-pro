@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${BUS_TEST_DB_URL:jdbc:mysql://127.0.0.1:3307/bus_graph_test?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai}
+    username: ${BUS_DB_USER:bus}
+    password: ${BUS_DB_PASSWORD:buspass}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+app:
+  data-path: data/wuhan_bus.xlsx
+  import:
+    auto: false
+  admin:
+    token: test-token

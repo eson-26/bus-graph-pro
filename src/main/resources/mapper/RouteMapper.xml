@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wuhanbus.pro.mapper.RouteMapper">
+
+  <select id="findRouteHeaders" resultType="com.wuhanbus.pro.data.RouteHeader">
+    SELECT id, no, start_station AS startStation, end_station AS endStation
+    FROM route
+    ORDER BY no
+  </select>
+
+  <select id="findRouteStations" resultType="com.wuhanbus.pro.data.RouteStationRow">
+    SELECT route_id AS routeId, seq, station_name AS stationName
+    FROM route_station
+    ORDER BY route_id, seq
+  </select>
+
+  <select id="findRouteByNo" resultType="com.wuhanbus.pro.data.RouteHeader">
+    SELECT id, no, start_station AS startStation, end_station AS endStation
+    FROM route
+    WHERE no = #{no}
+    LIMIT 1
+  </select>
+
+  <select id="findStationsByRouteId" resultType="com.wuhanbus.pro.data.RouteStationRow">
+    SELECT route_id AS routeId, seq, station_name AS stationName
+    FROM route_station
+    WHERE route_id = #{routeId}
+    ORDER BY seq
+  </select>
+
+  <select id="countRoutes" resultType="int">
+    SELECT COUNT(*) FROM route
+  </select>
+
+  <select id="countStations" resultType="int">
+    SELECT COUNT(DISTINCT station_name) FROM route_station
+  </select>
+
+  <delete id="deleteAllRouteStations">
+    DELETE FROM route_station
+  </delete>
+
+  <delete id="deleteAllRoutes">
+    DELETE FROM route
+  </delete>
+
+  <insert id="insertRoutes">
+    INSERT INTO route (id, no, start_station, end_station, station_count)
+    VALUES
+    <foreach collection="list" item="r" separator=",">
+      (#{r.id}, #{r.no}, #{r.startStation}, #{r.endStation}, #{r.stationCount})
+    </foreach>
+  </insert>
+
+  <insert id="insertRouteStations">
+    INSERT INTO route_station (route_id, seq, station_name)
+    VALUES
+    <foreach collection="list" item="s" separator=",">
+      (#{s.routeId}, #{s.seq}, #{s.stationName})
+    </foreach>
+  </insert>
+</mapper>

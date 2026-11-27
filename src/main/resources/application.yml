@@ -7,3 +7,25 @@ spring:
   threads:
     virtual:
       enabled: true
+  datasource:
+    url: ${BUS_DB_URL:jdbc:mysql://127.0.0.1:3307/bus_graph?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai}
+    username: ${BUS_DB_USER:bus}
+    password: ${BUS_DB_PASSWORD:buspass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      encoding: UTF-8
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  data-path: ${BUS_DATA_PATH:data/wuhan_bus.xlsx}
+  import:
+    auto: ${BUS_IMPORT_AUTO:true}
+  admin:
+    token: ${ADMIN_TOKEN:}
