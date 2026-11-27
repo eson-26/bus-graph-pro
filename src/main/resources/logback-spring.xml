@@ -7,6 +7,9 @@
     </encoder>
   </appender>
 
+  <!-- 数据里 sharedStrings.xml 有损坏，POI 能跳过但每次导入都刷 ERROR；不影响结果，关掉这层噪音。 -->
+  <logger name="org.apache.poi" level="OFF"/>
+
   <root level="INFO">
     <appender-ref ref="CONSOLE"/>
   </root>

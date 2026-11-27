@@ -36,6 +36,14 @@
       <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
 
+    <!-- 读 .xlsx。POI 的 log4j-api 由 Spring Boot 的 log4j-to-slf4j 桥接到 Logback，
+         不再额外引 log4j-core，避免两个 logging provider 打架。 -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>5.2.5</version>
+    </dependency>
+
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
