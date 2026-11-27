@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>武汉公交换乘 · bus-graph</title>
+  <style>
+    :root {
+      --ink: #14202b;
+      --paper: #f4f6f4;
+      --line: #c9d2d0;
+      --route: #1b6ca8;
+      --signal: #f0a202;
+      --muted: #5c6b73;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Source Han Sans SC", "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+    }
+
+    .wordmark {
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    .intro { margin: 40px 0 28px; }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 6vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+      font-weight: 700;
+    }
+
+    .intro p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .query {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 20px 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 0;
+      border: 0;
+      border-bottom: 2px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 18px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-bottom-color: var(--route);
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--route);
+      outline-offset: 2px;
+    }
+
+    [type=submit] {
+      border: 0;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 11px 22px;
+      font-weight: 600;
+    }
+
+    [type=submit]:hover { background: var(--route); }
+    [type=submit]:disabled { opacity: .55; cursor: wait; }
+
+    .example {
+      border: 0;
+      border-bottom: 1px solid currentColor;
+      background: none;
+      color: var(--route);
+      padding: 4px 0;
+      font-size: 14px;
+    }
+
+    .result { margin-top: 32px; min-height: 120px; }
+
+    .empty, .loading {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .error {
+      border-left: 3px solid var(--signal);
+      padding: 10px 0 10px 14px;
+    }
+
+    .error strong {
+      display: block;
+      font-size: 14px;
+      letter-spacing: .02em;
+    }
+
+    .error span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+
+    .summary b { font-size: 18px; }
+    .summary small { color: var(--muted); }
+
+    .route {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+
+    .route::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: var(--route);
+    }
+
+    .stop {
+      position: relative;
+      padding: 0 0 20px 30px;
+    }
+
+    .stop::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border: 3px solid var(--route);
+      border-radius: 50%;
+      background: var(--paper);
+    }
+
+    .stop:last-child { padding-bottom: 0; }
+    .stop:last-child::before { background: var(--route); }
+
+    .name { display: block; font-weight: 600; font-size: 15px; }
+
+    .transfer {
+      display: inline-block;
+      margin-top: 2px;
+      color: var(--route);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .leg {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bus {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 6px;
+      background: var(--signal);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      margin-top: 48px;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .query { grid-template-columns: 1fr; }
+      .intro { margin-top: 28px; }
+      h1 { font-size: 34px; }
+      .foot { flex-direction: column; gap: 4px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .result > * {
+        animation: rise .24s ease-out both;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="wordmark">武汉公交</div>
+      <div class="meta">换乘查询 / bus-graph</div>
+    </header>
+
+    <section class="intro">
+      <h1>武汉公交换乘</h1>
+      <p>输入起点和终点，给你换乘最少的走法。</p>
+    </section>
+
+    <form id="query" class="query" novalidate>
+      <div class="field">
+        <label for="from">起点</label>
+        <input id="from" name="from" autocomplete="off" placeholder="例如：汉口火车站" required>
+      </div>
+      <div class="field">
+        <label for="to">终点</label>
+        <input id="to" name="to" autocomplete="off" placeholder="例如：武昌火车站综合体站" required>
+      </div>
+      <div class="actions">
+        <button type="submit">查询换乘</button>
+        <button type="button" class="example" id="example">试试示例</button>
+      </div>
+    </form>
+
+    <section id="result" class="result" aria-live="polite">
+      <p class="empty">填两个站名，看看怎么走。</p>
+    </section>
+
+    <footer class="foot">
+      <span>65 条线路 · 923 个站点</span>
+      <span>数据：武汉公交 · 2026</span>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('query');
+    const fromInput = document.getElementById('from');
+    const toInput = document.getElementById('to');
+    const result = document.getElementById('result');
+    const submit = form.querySelector('[type=submit]');
+    const example = document.getElementById('example');
+
+    example.addEventListener('click', () => {
+      fromInput.value = '汉口火车站';
+      toInput.value = '武昌火车站综合体站';
+      form.requestSubmit();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const from = fromInput.value.trim();
+      const to = toInput.value.trim();
+
+      if (!from || !to) {
+        renderError('缺少站名', '起点和终点都要填。');
+        return;
+      }
+
+      setLoading(true);
+      result.replaceChildren(element('p', 'loading', '正在查…'));
+
+      try {
+        const url = '/api/v1/journeys?from=' + encodeURIComponent(from)
+          + '&to=' + encodeURIComponent(to);
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        const data = await response.json();
+
+        if (!response.ok) {
+          renderError(data.code || '请求失败', data.message || '请检查站名后重试。');
+          return;
+        }
+        renderJourney(data);
+      } catch (error) {
+        renderError('网络错误', '服务没响应，确认应用还在运行。');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function setLoading(loading) {
+      submit.disabled = loading;
+      submit.textContent = loading ? '正在查…' : '查询换乘';
+    }
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function renderJourney(journey) {
+      const summary = element('div', 'summary');
+      summary.append(
+        element('b', null, journey.transfers === 0 ? '直达' : '换乘 ' + journey.transfers + ' 次'),
+        element('small', null, '共 ' + journey.totalStops + ' 站')
+      );
+
+      const list = element('ol', 'route');
+      journey.legs.forEach((leg, index) => {
+        const stop = element('li', 'stop');
+        stop.append(element('span', 'name', leg.board));
+        if (index > 0) stop.append(element('span', 'transfer', '换乘'));
+        const info = element('p', 'leg');
+        info.append(
+          element('span', 'bus', leg.routeNo),
+          document.createTextNode('开往 ' + leg.alight + ' · ' + leg.stops + ' 站')
+        );
+        stop.append(info);
+        list.append(stop);
+      });
+
+      const last = journey.legs[journey.legs.length - 1];
+      const end = element('li', 'stop');
+      end.append(element('span', 'name', last.alight));
+      list.append(end);
+
+      result.replaceChildren(summary, list);
+    }
+
+    function renderError(code, message) {
+      const box = element('div', 'error');
+      box.append(element('strong', null, code), element('span', null, message));
+      result.replaceChildren(box);
+    }
+  </script>
+</body>
+</html>
