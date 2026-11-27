@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import com.wuhanbus.pro.algo.Journey;
 import com.wuhanbus.pro.algo.QueryOptions;
 import com.wuhanbus.pro.algo.TransferFinder;
+import com.wuhanbus.pro.cache.CachedJourney;
+import com.wuhanbus.pro.cache.JourneyCache;
+import com.wuhanbus.pro.cache.JourneyKey;
 import com.wuhanbus.pro.support.ApiException;
 import com.wuhanbus.pro.support.ErrorCode;
 
@@ -17,9 +20,11 @@ import com.wuhanbus.pro.support.ErrorCode;
 public class JourneyService {
 
     private final GraphHolder graphHolder;
+    private final JourneyCache cache;
 
-    public JourneyService(GraphHolder graphHolder) {
+    public JourneyService(GraphHolder graphHolder, JourneyCache cache) {
         this.graphHolder = graphHolder;
+        this.cache = cache;
     }
 
     public JourneyResult query(String from, String to, QueryOptions options) {
@@ -43,17 +48,37 @@ public class JourneyService {
                     Map.of("station", to));
         }
 
+        QueryOptions opts = options == null ? QueryOptions.defaults() : options;
+        String key = JourneyKey.of(from, to, opts, snapshot.version());
+
+        Optional<CachedJourney> cached = cache.get(key);
+        if (cached.isPresent()) {
+            CachedJourney value = cached.get();
+            if (value.found()) {
+                return value.journey();
+            }
+            throw noPath(from, snapshot);
+        }
+
         TransferFinder finder = new TransferFinder(snapshot.graph());
-        Optional<Journey> found = finder.find(from, to, options == null ? QueryOptions.defaults() : options);
+        Optional<Journey> found = finder.find(from, to, opts);
         if (found.isEmpty()) {
-            throw new ApiException(ErrorCode.NO_PATH, "两站不在同一片公交网",
-                    Map.of("reachable", finder.reachableFrom(from).size(),
-                            "total", snapshot.graph().stationCount()));
+            cache.put(key, CachedJourney.notFound());
+            throw noPath(from, snapshot);
         }
 
         List<LegResult> legs = found.get().legs().stream()
                 .map(l -> new LegResult(l.route().no(), l.board(), l.alight(), l.stops()))
                 .toList();
-        return new JourneyResult(from, to, legs, snapshot.version());
+        JourneyResult result = new JourneyResult(from, to, legs, snapshot.version());
+        cache.put(key, CachedJourney.found(result));
+        return result;
+    }
+
+    private static ApiException noPath(String from, GraphSnapshot snapshot) {
+        TransferFinder finder = new TransferFinder(snapshot.graph());
+        return new ApiException(ErrorCode.NO_PATH, "两站不在同一片公交网",
+                Map.of("reachable", finder.reachableFrom(from).size(),
+                        "total", snapshot.graph().stationCount()));
     }
 }

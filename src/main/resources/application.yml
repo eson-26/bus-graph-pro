@@ -18,6 +18,10 @@ spring:
       mode: always
       schema-locations: classpath:db/schema.sql
       encoding: UTF-8
+  data:
+    redis:
+      host: ${BUS_REDIS_HOST:127.0.0.1}
+      port: ${BUS_REDIS_PORT:6379}
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
@@ -30,3 +34,8 @@ app:
     auto: ${BUS_IMPORT_AUTO:true}
   admin:
     token: ${ADMIN_TOKEN:}
+  cache:
+    l1-max-size: 10000
+    l1-ttl-seconds: 600
+    l2-ttl-seconds: 1800
+    empty-ttl-seconds: 60
