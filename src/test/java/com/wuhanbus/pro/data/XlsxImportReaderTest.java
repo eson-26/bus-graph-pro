@@ -71,6 +71,18 @@ class XlsxImportReaderTest {
         assertTrue(data.skippedRows() >= 1);
     }
 
+    @Test
+    void 读取不会修改源文件() throws Exception {
+        Path file = Path.of("data/wuhan_bus.xlsx");
+        byte[] before = Files.readAllBytes(file);
+
+        reader.read(file);
+
+        byte[] after = Files.readAllBytes(file);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(before, after,
+                "导入只能读 xlsx，不能把源文件改掉");
+    }
+
     private static void writeStop(Row row, String id, String direction, String seq, String name) {
         row.createCell(0).setCellValue(id);
         row.createCell(1).setCellValue(direction);

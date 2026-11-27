@@ -31,7 +31,9 @@ public class XlsxImportReader {
         int rawRows = 0;
         int skippedRows = 0;
 
-        try (Workbook wb = WorkbookFactory.create(xlsx.toFile())) {
+        // readOnly=true：xlsx 的 sharedStrings.xml 有损坏，POI 默认以读写模式打开，
+        // 关闭时会“修复”并回写，导致每次导入都改掉源文件。只读模式不会碰它。
+        try (Workbook wb = WorkbookFactory.create(xlsx.toFile(), null, true)) {
             Sheet metaSheet = wb.getSheet("线路信息");
             Sheet stopSheet = wb.getSheet("途经站点");
             if (metaSheet == null || stopSheet == null) {
