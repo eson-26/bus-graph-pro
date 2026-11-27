@@ -7,15 +7,25 @@
 
 ## 结果
 
+第一次（冷启动后）：
+
 ```json
 {"requests":2000,"concurrency":32,"qps":2676.6,"p50Ms":8.27,"p95Ms":28.24,"p99Ms":58.10,"errors":0}
 ```
 
-缓存统计（压测后 `/api/v1/meta/stats`）：
+缓存统计（第一次压测后 `/api/v1/meta/stats`）：
 
 ```json
 {"l1.hit":2099,"l1.miss":1,"l2.hit":1,"l2.miss":0,"error":0}
 ```
+
+第二次（重导入到 graphVersion=2 后复测，JIT 已热）：
+
+```json
+{"requests":2000,"concurrency":32,"qps":3575.8,"p50Ms":6.47,"p95Ms":24.59,"p99Ms":44.21,"errors":0}
+```
+
+两次都在同一台机器、同一套数据上跑；差异主要来自 JIT 预热和缓存版本切换，报告时写区间更诚实（QPS 约 2700~3600，p95 24~29 ms）。
 
 ## 怎么读这组数
 

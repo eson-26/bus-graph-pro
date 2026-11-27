@@ -104,13 +104,14 @@ curl -s -G "http://localhost:18080/api/v1/journeys" \
 
 ## 性能
 
-2000 次请求、32 并发（命中同一对站点，缓存已预热）：
+2000 次请求、32 并发（命中同一对站点，缓存已预热）。两次复测：
 
 ```json
 {"requests":2000,"concurrency":32,"qps":2676.6,"p50Ms":8.27,"p95Ms":28.24,"p99Ms":58.10,"errors":0}
+{"requests":2000,"concurrency":32,"qps":3575.8,"p50Ms":6.47,"p95Ms":24.59,"p99Ms":44.21,"errors":0}
 ```
 
-缓存统计：`l1.hit=2099, l1.miss=1, l2.hit=1, error=0`。
+缓存统计（首轮）：`l1.hit=2099, l1.miss=1, l2.hit=1, error=0`。两次差异来自 JIT 预热和缓存版本切换，写区间更诚实。
 
 这组数代表**缓存命中路径**的 HTTP 吞吐；冷查询走字典序 Dijkstra，状态约 1430 个，单次约 5 ms 量级。完整记录见 [docs/benchmark.md](docs/benchmark.md)。
 
