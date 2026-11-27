@@ -39,3 +39,6 @@ app:
     l1-ttl-seconds: 600
     l2-ttl-seconds: 1800
     empty-ttl-seconds: 60
+  batch:
+    max-size: 200
+    threads: 0

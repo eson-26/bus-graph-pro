@@ -4,14 +4,20 @@ import java.util.List;
 
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.wuhanbus.pro.algo.Preference;
 import com.wuhanbus.pro.algo.QueryOptions;
+import com.wuhanbus.pro.service.BatchQueryService;
 import com.wuhanbus.pro.service.JourneyResult;
 import com.wuhanbus.pro.service.JourneyService;
+import com.wuhanbus.pro.web.dto.BatchRequest;
+import com.wuhanbus.pro.web.dto.BatchResponse;
+import com.wuhanbus.pro.web.dto.JourneyQuery;
 import com.wuhanbus.pro.web.dto.JourneyResponse;
 import com.wuhanbus.pro.web.dto.LegResponse;
 
@@ -24,9 +30,11 @@ import jakarta.validation.constraints.NotBlank;
 public class JourneyController {
 
     private final JourneyService journeyService;
+    private final BatchQueryService batchQueryService;
 
-    public JourneyController(JourneyService journeyService) {
+    public JourneyController(JourneyService journeyService, BatchQueryService batchQueryService) {
         this.journeyService = journeyService;
+        this.batchQueryService = batchQueryService;
     }
 
     @GetMapping
@@ -46,5 +54,11 @@ public class JourneyController {
                 .toList();
         return new JourneyResponse(result.from(), result.to(), result.transfers(),
                 result.totalStops(), legs, result.graphVersion());
+    }
+
+    @PostMapping("/batch")
+    public BatchResponse batch(@RequestBody BatchRequest request) {
+        List<JourneyQuery> queries = request == null ? null : request.queries();
+        return new BatchResponse(batchQueryService.queryAll(queries));
     }
 }
