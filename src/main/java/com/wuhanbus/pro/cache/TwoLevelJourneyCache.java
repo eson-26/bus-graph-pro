@@ -22,10 +22,7 @@ import com.github.benmanes.caffeine.cache.Expiry;
 import io.micrometer.core.instrument.MeterRegistry;
 
 /**
- * L1 Caffeine + L2 Redis。
- *
- * <p>Redis 出问题时降级成 miss，绝不让缓存故障把查询接口打成 500。
- * 空结果也缓存（短 TTL），避免反复算“不连通”的查询。
+ * L1 Caffeine + L2 Redis。Redis 异常按 miss 处理，空结果使用短 TTL。
  */
 @Service
 public class TwoLevelJourneyCache implements JourneyCache {

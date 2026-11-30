@@ -1,5 +1,5 @@
 server:
-  # 本机 8080 被一个 node 服务占着，默认换 18080；SERVER_PORT 可覆盖
+  # 默认 18080，可用 SERVER_PORT 覆盖
   port: ${SERVER_PORT:18080}
   servlet:
     encoding:

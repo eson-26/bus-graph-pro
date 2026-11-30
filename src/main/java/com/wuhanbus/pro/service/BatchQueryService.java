@@ -32,10 +32,7 @@ import com.wuhanbus.pro.web.dto.LegResponse;
 
 import jakarta.annotation.PreDestroy;
 
-/**
- * 批量查询：CPU 型的图算法用固定大小平台线程池（核数个），不是虚拟线程。
- * 单条失败只影响那一条，整批按输入顺序返回。
- */
+/** 批量查询：固定大小线程池，单条失败不影响整批。 */
 @Service
 public class BatchQueryService implements AutoCloseable {
 

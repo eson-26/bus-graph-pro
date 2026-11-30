@@ -5,4 +5,10 @@ target/
 .env
 .local/
 logs/
-.superpowers/
+
+# collector runtime artifacts
+__pycache__/
+*.pyc
+.venv/
+data/*.log
+data/*_backup.xlsx
